@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>🍩 Pilgrim's Complete Tracker | Today → Nov 30 | Donut + Table + Journal + Calendar</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            background: #f0ebe0;
+            font-family: 'Segoe UI', 'Georgia', 'Times New Roman', serif;
+            margin: 0;
+            padding: 30px 20px;
+            color: #2c2418;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #fffef8;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            border-radius: 48px;
+            padding: 30px 35px 50px;
+        }
+        /* Donut section */
+        .donut-section {
+            text-align: center;
+            border-bottom: 3px dashed #e2d5bd;
+            padding-bottom: 30px;
+            margin-bottom: 40px;
+        }
+        h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #4a6b3c, #8b6946);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin: 0 0 5px;
+        }
+        .subhead {
+            color: #9b7b56;
+            font-style: italic;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        .schedule-card {
+            background: #eef3e6;
+            border-radius: 28px;
+            padding: 12px 20px;
+            margin: 15px auto;
+            max-width: 650px;
+            font-size: 1rem;
+            text-align: left;
+            border-left: 6px solid #7faa5e;
+        }
+        .date-center {
+            background: #fdf3df;
+            display: inline-block;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1.6rem;
+            color: #4a2e1e;
+            margin: 10px 0;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.05), 0 2px 5px rgba(0,0,0,0.05);
+        }
+        canvas {
+            max-width: 100%;
+            height: auto;
+            cursor: pointer;
+            margin: 10px auto;
+            display: block;
+            filter: drop-shadow(0 6px 12px rgba(0,0,0,0.1));
+        }
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin: 20px 0 15px;
+        }
+        button, .cal-btn {
+            background: #5f7b4c;
+            border: none;
+            padding: 10px 22px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            border-radius: 40px;
+            color: white;
+            cursor: pointer;
+            transition: 0.1s;
+            font-family: inherit;
+        }
+        button:hover, .cal-btn:hover {
+            background: #3e5e2b;
+            transform: scale(0.97);
+        }
+        .reset-btn {
+            background: #b4623a;
+        }
+        .calendar-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0 10px;
+        }
+        .cal-btn {
+            background: #2c5a6e;
+            font-size: 0.9rem;
+            padding: 10px 20px;
+        }
+        .cal-btn:hover {
+            background: #1e3f4e;
+        }
+        .stats {
+            background: #f5efe2;
+            border-radius: 36px;
+            padding: 12px 20px;
+            display: inline-block;
+            margin-top: 5px;
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0 0;
+            font-size: 0.9rem;
+        }
+        .legend span {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border-radius: 20px;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        /* Table section - larger font and full names */
+        .table-section {
+            margin: 50px 0 45px;
+            overflow-x: auto;
+        }
+        .section-title {
+            font-size: 2rem;
+            border-left: 8px solid #7faa5e;
+            padding-left: 20px;
+            margin: 30px 0 20px;
+            color: #3f5c2c;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            font-family: 'Segoe UI', sans-serif;
+            background: white;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+        th, td {
+            border: 1px solid #cbbc8b;
+            padding: 10px 6px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        th {
+            background: #e9e0cf;
+            font-weight: bold;
+            color: #3a2a19;
+            font-size: 12px;
+            white-space: normal;
+            min-width: 85px;
+        }
+        td {
+            background: #fffcf5;
+            font-size: 14px;
+        }
+        .habit-check {
+            font-size: 22px;
+            cursor: pointer;
+            transition: 0.05s linear;
+        }
+        .habit-check:hover {
+            background-color: #f7f0e0;
+            transform: scale(1.02);
+        }
+        /* Print styles */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+            .container {
+                box-shadow: none;
+                padding: 15px;
+                max-width: 100%;
+            }
+            .button-group, .legend, .donut-section button, .stats, .schedule-card, .calendar-buttons {
+                display: none;
+            }
+            canvas {
+                max-width: 280px;
+            }
+            .table-section, .reflection-section {
+                page-break-before: avoid;
+                break-inside: avoid;
+            }
+            th, td {
+                border: 1px solid #aaa;
+            }
+            .habit-check {
+                font-size: 16px;
+            }
+            h1, .section-title {
+                color: black;
+            }
+        }
+        /* Reflection journal */
+        .reflection-section {
+            margin-top: 45px;
+            page-break-before: avoid;
+        }
+        .weekly-box {
+            background: #fefaf0;
+            border-radius: 28px;
+            padding: 20px 25px;
+            margin-bottom: 35px;
+            border: 1px solid #eadbbc;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+        .journal-line {
+            display: flex;
+            border-bottom: 1px dotted #decb9c;
+            padding: 8px 0;
+            font-size: 13px;
+        }
+        .journal-date {
+            width: 110px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        .journal-entry {
+            flex: 1;
+            color: #4d3a22;
+            font-size: 13px;
+        }
+        .review-q {
+            margin: 18px 0 8px 0;
+            font-weight: bold;
+            background: #e7ddca;
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 14px;
+        }
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 12px;
+            color: #b2936e;
+        }
+        .clickable {
+            cursor: pointer;
+        }
+        .table-status {
+            font-size: 13px;
+            margin-top: 8px;
+            margin-bottom: 12px;
+            font-style: italic;
+            color: #6c5a3e;
+        }
+        .today-badge {
+            background: #f3cd81;
+            border-radius: 20px;
+            padding: 2px 8px;
+            font-size: 10px;
+            font-weight: bold;
+            display: inline-block;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- DONUT SECTION -->
+    <div class="donut-section">
+        <h1>🍩 THE PILGRIM'S DAILY DONUT</h1>
+        <div class="subhead">from <span id="startDateDisplay"></span> → November 30 · click slices OR table cells to mark habits done</div>
+        
+        <div class="schedule-card">
+            🌅 <span>4:00 AM – 5:45 AM</span> → STUDY (morning block)<br>
+            🌙 <span>8:00 PM – 11:00 PM</span> → WORK (evening block)<br>
+            📍 All other habits fit around these two anchors.<br>
+            🎯 <strong id="totalDaysSpan"></strong> day journey — starting today
+        </div>
+
+        <div class="date-center" id="dateDisplay"></div>
+        <canvas id="donutCanvas" width="500" height="500"></canvas>
+        <div class="button-group">
+            <button id="markAllBtn">✅ Mark all DONE (today)</button>
+            <button id="nextDayBtn">➡️ Next day</button>
+            <button id="resetDayBtn" class="reset-btn">🔄 Reset today</button>
+        </div>
+        
+        <!-- CALENDAR INTEGRATION BUTTONS -->
+        <div class="calendar-buttons">
+            <button id="addMorningStudy" class="cal-btn">📅 + Morning Study (4am-5:45am) to Calendar</button>
+            <button id="addEveningWork" class="cal-btn">📅 + Evening Work (8pm-11pm) to Calendar</button>
+        </div>
+        <p style="font-size:12px; margin:0 0 8px 0; color:#7a6a4e;">⭐ One-click .ics files → Import into Google, Outlook, Apple Calendar. Events repeat daily until Nov 30.</p>
+        
+        <div class="stats" id="statsMsg">✨ Click any slice or table cell ✨</div>
+        <div class="legend">
+            <div><span style="background:#2b7a3e;"></span> Completed (green)</div>
+            <div><span style="background:#e2d4bd;"></span> Not yet (beige)</div>
+            <div>💡 Tap slice OR click ✔️/☐ in table to toggle</div>
+        </div>
+    </div>
+
+    <!-- HABIT TABLE (all days from today → Nov 30) -->
+    <div class="table-section">
+        <div class="section-title">📋 DAILY HABIT TRACKER · <span id="tableRangeStart"></span> → NOVEMBER 30</div>
+        <div class="table-status">✅ Click any ✔️ or ☐ in the table to mark/unmark that habit for that day (syncs with donut).</div>
+        <table id="habitTable">
+            <thead id="tableHeader"></thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+        <p style="font-size:12px; margin-top:10px;">🖨️ Print this page · Color with markers: 🟢=done 🔴=missed 🟡=partial (table syncs with donut digitally)</p>
+    </div>
+
+    <!-- REFLECTION JOURNAL (weekly pages) -->
+    <div class="reflection-section">
+        <div class="section-title">📔 PILGRIM'S WEEKLY REFLECTION</div>
+        <div id="reflectionJournal"></div>
+        <div class="weekly-box" id="finalReview">
+            <h3>🏁 END OF JOURNEY REVIEW (November 30)</h3>
+            <p><strong>Total days with all 13 habits done:</strong> _________ out of <span id="totalDaysEnd"></span></p>
+            <p><strong>Habit I grew most in:</strong> _______________________________</p>
+            <p><strong>Habit that still needs work:</strong> _________________________</p>
+            <p><strong>One verse that carried me:</strong> ___________________________</p>
+            <p><strong>Signature (faithful pilgrim):</strong> _________________________</p>
+        </div>
+        <footer>“Faithful in little, ruler over much.” — Print extra copies of the weekly journal as needed.</footer>
+    </div>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // HABITS (FULL NAMES)
+    // --------------------------------------------------------------
+    const HABITS = [
+        "🌅 Wake up at 5am",
+        "🙏 Pray",
+        "📖 Read Bible",
+        "📚 Study (4am-5:45am)",
+        "⏰ Arrive to work on time",
+        "🍱 Carry packed lunch",
+        "💪 Work out",
+        "🍲 Cook supper",
+        "💼 Work (8pm-11pm)",
+        "✍️ Journaling",
+        "🪞 Reflection",
+        "🧺 Laundry",
+        "🌙 Sleep by 11pm"
+    ];
+
+    // Short labels for donut slices
+    const DONUT_LABELS = [
+        "Wake5", "Pray", "Bible", "Study", "OnTime",
+        "Lunch", "Workout", "Cook", "WorkPM", "Journal",
+        "Reflect", "Laundry", "Sleep11"
+    ];
+
+    // DYNAMIC DATE RANGE: TODAY (June 8, 2026) to November 30, 2026
+    const START = new Date(); // today's date
+    START.setHours(0,0,0,0);
+    // Ensure we start from today (June 8, 2026 or current date)
+    // If today is before June 4? but today is June 8 in your context, perfect.
+    const END   = new Date(2026, 10, 30); // November 30 2026
+
+    let currentDate = new Date(START);
+    let progressMap = {};
+
+    // Helper to format date for display
+    function formatDateShort(date) {
+        return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    // Update header displays
+    function updateHeaderDisplays() {
+        document.getElementById("startDateDisplay").innerText = formatDateShort(START);
+        document.getElementById("tableRangeStart").innerText = formatDateShort(START);
+        const totalDays = Math.ceil((END - START) / (1000 * 60 * 60 * 24)) + 1;
+        document.getElementById("totalDaysSpan").innerText = totalDays;
+        document.getElementById("totalDaysEnd").innerText = totalDays;
+    }
+
+    // ---------- Data persistence ----------
+    function loadData() {
+        let saved = localStorage.getItem("PilgrimFullTrackerTodayToNov");
+        if(saved) progressMap = JSON.parse(saved);
+    }
+    function saveData() { 
+        localStorage.setItem("PilgrimFullTrackerTodayToNov", JSON.stringify(progressMap)); 
+    }
+
+    function getDateKey(d) { return d.toISOString().slice(0,10); }
+    
+    function getHabitArrayForDate(date) {
+        let key = getDateKey(date);
+        if(!progressMap[key]) {
+            progressMap[key] = new Array(HABITS.length).fill(false);
+        }
+        return progressMap[key];
+    }
+    
+    function getTodayHabitArray() {
+        return getHabitArrayForDate(currentDate);
+    }
+
+    function updateAllAndSave() {
+        drawDonut();
+        updateStatsDisplay();
+        renderFullTable();
+        saveData();
+    }
+    
+    function updateStatsDisplay() {
+        let arr = getTodayHabitArray();
+        let done = arr.filter(v=>v===true).length;
+        let percent = Math.round(done/HABITS.length*100);
+        document.getElementById("statsMsg").innerHTML = `🎯 ${done}/${HABITS.length} habits done today · ${percent}% · keep going until Nov 30`;
+    }
+
+    // ---------- Donut drawing ----------
+    function drawDonut() {
+        let canvas = document.getElementById("donutCanvas");
+        let ctx = canvas.getContext("2d");
+        let w = canvas.width, h = canvas.height;
+        let cx = w/2, cy = h/2;
+        let outer = 185, inner = 90;
+        ctx.clearRect(0,0,w,h);
+        let arr = getTodayHabitArray();
+        let step = (Math.PI*2)/HABITS.length;
+        let startAng = -Math.PI/2;
+        for(let i=0;i<HABITS.length;i++) {
+            let endAng = startAng + step;
+            ctx.beginPath();
+            ctx.arc(cx,cy,outer,startAng,endAng);
+            ctx.arc(cx,cy,inner,endAng,startAng,true);
+            ctx.closePath();
+            ctx.fillStyle = arr[i] ? "#2b7a3e" : "#e2d4bd";
+            ctx.fill();
+            ctx.strokeStyle = "#c8b28b";
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+            
+            let mid = startAng + step/2;
+            let labelRad = outer + 22;
+            let x = cx + Math.cos(mid) * labelRad;
+            let y = cy + Math.sin(mid) * labelRad;
+            ctx.font = "bold 11px 'Segoe UI'";
+            ctx.fillStyle = "#4f3a24";
+            ctx.fillText(DONUT_LABELS[i], x-16, y);
+            startAng = endAng;
+        }
+        ctx.font = "bold 20px 'Segoe UI'";
+        ctx.fillStyle = "#3b2a1f";
+        let dateCenter = currentDate.toLocaleDateString(undefined, { month:'short', day:'numeric' });
+        ctx.fillText(dateCenter, cx-32, cy+5);
+        ctx.font = "13px 'Segoe UI'";
+        ctx.fillStyle = "#7a5a3a";
+        ctx.fillText(currentDate.toLocaleDateString(undefined, { weekday:'short' }), cx-24, cy+25);
+    }
+
+    // ---------- Table rendering (dynamic from today to Nov 30) ----------
+    function renderFullTable() {
+        let thead = document.getElementById("tableHeader");
+        let tbody = document.getElementById("tableBody");
+        
+        let headerRow = "<tr><th>#</th><th>Day</th><th>Date</th>";
+        for(let h of HABITS) {
+            headerRow += `<th style="font-size:12px; white-space:normal; min-width:85px;">${h}</th>`;
+        }
+        headerRow += "</tr>";
+        thead.innerHTML = headerRow;
+        
+        let bodyHtml = "";
+        let dayCount = 1;
+        let d = new Date(START);
+        while(d <= END) {
+            let key = getDateKey(d);
+            let habitsState = progressMap[key] || new Array(HABITS.length).fill(false);
+            let weekday = d.toLocaleDateString(undefined, { weekday:'short' });
+            let dateStr = d.toLocaleDateString(undefined, { month:'short', day:'numeric' });
+            let isToday = (getDateKey(d) === getDateKey(new Date()));
+            let todayMark = isToday ? " 🌟" : "";
+            bodyHtml += `<tr style="${isToday ? 'background: #fff2df;' : ''}">
+                            <td style="font-weight:bold;">${dayCount}${todayMark}</td>
+                            <td>${weekday}</td>
+                            <td>${dateStr}</td>`;
+            for(let i=0; i<HABITS.length; i++) {
+                let isChecked = habitsState[i];
+                let symbol = isChecked ? "✔️" : "☐";
+                let dateIso = d.toISOString().slice(0,10);
+                bodyHtml += `<td class="habit-check" data-date="${dateIso}" data-habitidx="${i}" style="cursor:pointer; font-size:22px; text-align:center;">${symbol}</td>`;
+            }
+            bodyHtml += `</tr>`;
+            d.setDate(d.getDate()+1);
+            dayCount++;
+        }
+        tbody.innerHTML = bodyHtml;
+        
+        document.querySelectorAll('.habit-check').forEach(cell => {
+            cell.removeEventListener('click', cellClickHandler);
+            cell.addEventListener('click', cellClickHandler);
+        });
+    }
+    
+    function cellClickHandler(e) {
+        let cell = e.currentTarget;
+        let dateStr = cell.getAttribute('data-date');
+        let habitIdx = parseInt(cell.getAttribute('data-habitidx'));
+        if(isNaN(habitIdx)) return;
+        let targetDate = new Date(dateStr);
+        if(isNaN(targetDate.getTime())) return;
+        
+        let habitArr = getHabitArrayForDate(targetDate);
+        habitArr[habitIdx] = !habitArr[habitIdx];
+        
+        let currentKey = getDateKey(currentDate);
+        if(dateStr === currentKey) {
+            drawDonut();
+            updateStatsDisplay();
+        }
+        saveData();
+        renderFullTable();
+        if(dateStr === currentKey) {
+            drawDonut();
+            updateStatsDisplay();
+        }
+    }
+    
+    function toggleCurrentHabit(habitIndex) {
+        let arr = getTodayHabitArray();
+        arr[habitIndex] = !arr[habitIndex];
+        updateAllAndSave();
+        renderFullTable();
+        drawDonut();
+    }
+    
+    function markAllCurrentDay() {
+        let arr = getTodayHabitArray();
+        for(let i=0;i<arr.length;i++) arr[i]=true;
+        updateAllAndSave();
+        renderFullTable();
+        drawDonut();
+    }
+    
+    function resetCurrentDay() {
+        let arr = getTodayHabitArray();
+        for(let i=0;i<arr.length;i++) arr[i]=false;
+        updateAllAndSave();
+        renderFullTable();
+        drawDonut();
+    }
+    
+    function nextDay() {
+        let next = new Date(currentDate);
+        next.setDate(currentDate.getDate()+1);
+        if(next <= END) {
+            currentDate = next;
+            document.getElementById("dateDisplay").innerHTML = currentDate.toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+            drawDonut();
+            updateStatsDisplay();
+            renderFullTable();
+            saveData();
+        } else {
+            alert("🎉 You reached November 30, 2026! 🎉 Well done, pilgrim. You finished the race.");
+        }
+    }
+    
+    function handleCanvasClick(e) {
+        let canvas = document.getElementById("donutCanvas");
+        let rect = canvas.getBoundingClientRect();
+        let scaleX = canvas.width / rect.width;
+        let scaleY = canvas.height / rect.height;
+        let mouseX = (e.clientX - rect.left) * scaleX;
+        let mouseY = (e.clientY - rect.top) * scaleY;
+        let cx = canvas.width/2, cy = canvas.height/2;
+        let dx = mouseX - cx, dy = mouseY - cy;
+        let angle = Math.atan2(dy, dx);
+        if(angle < 0) angle += Math.PI * 2;
+        let step = (Math.PI*2) / HABITS.length;
+        let startAng = -Math.PI/2;
+        for(let i=0; i<HABITS.length; i++) {
+            let endAng = startAng + step;
+            if(angle >= startAng && angle < endAng) {
+                toggleCurrentHabit(i);
+                break;
+            }
+            startAng = endAng;
+        }
+    }
+    
+    // ---------- Weekly reflection journal (auto from START to END) ----------
+    function buildReflectionJournal() {
+        let container = document.getElementById("reflectionJournal");
+        let weeks = [];
+        let start = new Date(START);
+        while(start <= END) {
+            let weekEnd = new Date(start);
+            weekEnd.setDate(start.getDate()+6);
+            if(weekEnd > END) weekEnd = new Date(END);
+            weeks.push({ from: new Date(start), to: new Date(weekEnd) });
+            start.setDate(start.getDate()+7);
+        }
+        let html = "";
+        for(let w of weeks) {
+            let fromStr = w.from.toLocaleDateString(undefined, { month:'short', day:'numeric' });
+            let toStr = w.to.toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' });
+            html += `<div class="weekly-box" style="break-inside:avoid; page-break-inside:avoid;">
+                        <h3>📖 WEEK OF ${fromStr} — ${toStr}</h3>
+                        <div style="margin-bottom:12px;"><strong>Daily one‑sentence journal:</strong></div>`;
+            let cursor = new Date(w.from);
+            while(cursor <= w.to) {
+                let dayLabel = cursor.toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric' });
+                html += `<div class="journal-line">
+                            <div class="journal-date">${dayLabel}</div>
+                            <div class="journal-entry">_________________________________________</div>
+                         </div>`;
+                cursor.setDate(cursor.getDate()+1);
+            }
+            html += `<div class="review-q">📌 What was my hardest habit this week?</div>
+                     <div class="journal-entry" style="margin-bottom:12px;">_________________________________________</div>
+                     <div class="review-q">🌟 What was my greatest victory?</div>
+                     <div class="journal-entry" style="margin-bottom:12px;">_________________________________________</div>
+                     <div class="review-q">🙏 What did God teach me through this routine?</div>
+                     <div class="journal-entry" style="margin-bottom:12px;">_________________________________________</div>
+                     <div class="review-q">🔧 One thing I’ll change next week:</div>
+                     <div class="journal-entry">_________________________________________</div>
+                     <div class="review-q">🍩 My donut % this week: ______%</div>
+                     </div>`;
+        }
+        container.innerHTML = html;
+    }
+    
+    // ---------- CALENDAR ICS (from today until Nov 30) ----------
+    function formatICSDate(date) {
+        return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    }
+    function generateICS(startDT, endDT, summary, description, location, untilDate) {
+        let lines = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//Pilgrim Tracker//EN',
+            'CALSCALE:GREGORIAN',
+            'METHOD:PUBLISH'
+        ];
+        const untilUTC = new Date(untilDate);
+        untilUTC.setDate(untilUTC.getDate() + 1);
+        lines.push('BEGIN:VEVENT');
+        lines.push(`DTSTART:${formatICSDate(startDT)}`);
+        lines.push(`DTEND:${formatICSDate(endDT)}`);
+        lines.push(`RRULE:FREQ=DAILY;UNTIL=${formatICSDate(untilUTC)}`);
+        lines.push(`SUMMARY:${summary}`);
+        lines.push(`DESCRIPTION:${description}\\n\\nPart of Pilgrim Habit Tracker (from ${formatDateShort(START)} to Nov 30).\\nMorning block: 4-5:45am study | Evening block: 8-11pm work.`);
+        lines.push(`LOCATION:${location}`);
+        lines.push('END:VEVENT');
+        lines.push('END:VCALENDAR');
+        return lines.join('\r\n');
+    }
+    function downloadICS(content, filename) {
+        const blob = new Blob([content], { type: 'text/calendar' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(link.href);
+    }
+    function addMorningStudyToCalendar() {
+        const startEvent = new Date(START);
+        startEvent.setHours(4,0,0,0);
+        const endEvent = new Date(START);
+        endEvent.setHours(5,45,0,0);
+        const until = new Date(2026, 10, 30);
+        const icsContent = generateICS(startEvent, endEvent, '📚 STUDY BLOCK (Pilgrim Tracker)', 'Morning study session: 4:00 AM - 5:45 AM. Part of daily habit routine.', 'Your Study Space', until);
+        downloadICS(icsContent, 'pilgrim_morning_study.ics');
+        alert('✅ Morning Study .ics file downloaded! Import into your calendar app. Repeats daily until Nov 30.');
+    }
+    function addEveningWorkToCalendar() {
+        const startEvent = new Date(START);
+        startEvent.setHours(20,0,0,0);
+        const endEvent = new Date(START);
+        endEvent.setHours(23,0,0,0);
+        const until = new Date(2026, 10, 30);
+        const icsContent = generateICS(startEvent, endEvent, '💼 WORK BLOCK (Pilgrim Tracker)', 'Evening work session: 8:00 PM - 11:00 PM.', 'Your Workspace', until);
+        downloadICS(icsContent, 'pilgrim_evening_work.ics');
+        alert('✅ Evening Work .ics file downloaded! Import into your calendar app. Repeats daily until Nov 30.');
+    }
+    
+    // ---------- INITIALIZATION ----------
+    function init() {
+        loadData();
+        // Ensure currentDate is within range and set to today
+        currentDate = new Date(START);
+        if(currentDate < START) currentDate = new Date(START);
+        if(currentDate > END) currentDate = new Date(START);
+        
+        updateHeaderDisplays();
+        document.getElementById("dateDisplay").innerHTML = currentDate.toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+        drawDonut();
+        updateStatsDisplay();
+        renderFullTable();
+        buildReflectionJournal();
+        
+        document.getElementById("donutCanvas").addEventListener("click", handleCanvasClick);
+        document.getElementById("nextDayBtn").addEventListener("click", nextDay);
+        document.getElementById("markAllBtn").addEventListener("click", markAllCurrentDay);
+        document.getElementById("resetDayBtn").addEventListener("click", resetCurrentDay);
+        document.getElementById("addMorningStudy").addEventListener("click", addMorningStudyToCalendar);
+        document.getElementById("addEveningWork").addEventListener("click", addEveningWorkToCalendar);
+    }
+    init();
+</script>
+</body>
+</html>
